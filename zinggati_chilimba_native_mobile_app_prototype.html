@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1220" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Zinggati" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Zinggati Chilimba — Native Mobile App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#ECFDF5',
+              100: '#D1FAE5',
+              200: '#A7F3D0',
+              400: '#34D399',
+              500: '#10B981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065F46',
+              900: '#064E3B',
+            },
+            navy: {
+              800: '#1E293B',
+              900: '#0F172A',
+              950: '#0B1220'
+            },
+            gold: {
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Native animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes sheetSlideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-enter { animation: sheetSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes pulse-border {
+      0%, 100% { border-color: #059669; box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.35); }
+      50% { border-color: #10B981; box-shadow: 0 0 0 6px rgba(5, 150, 105, 0); }
+    }
+    .draw-active { animation: pulse-border 0.85s infinite; }
+
+    @keyframes scanRing {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .faceid-ring { animation: scanRing 1.2s ease-out infinite; }
+
+    /* Tactile press */
+    .press { transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.12s ease; }
+    .press:active { transform: scale(0.97); }
+
+    /* Desktop Phone Frame */
+    .phone-frame {
+      width: 412px;
+      height: 852px;
+      max-height: calc(100vh - 96px);
+      border-radius: 52px;
+      box-shadow: 0 32px 80px -16px rgba(2, 6, 23, 0.55), 0 0 0 11px #0F172A, 0 0 0 13px #334155;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .dark .phone-frame {
+      box-shadow: 0 32px 80px -16px rgba(0, 0, 0, 0.85), 0 0 0 11px #1E293B, 0 0 0 13px #475569;
+    }
+    .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px); }
+    .safe-top { padding-top: max(env(safe-area-inset-top, 0px), 8px); }
+  </style>
+</head>
+<body class="bg-slate-200/80 dark:bg-navy-950 text-slate-900 dark:text-slate-100 antialiased transition-colors duration-200 min-h-screen flex flex-col items-center justify-start lg:justify-center">
+
+  <!-- Desktop View Mode Switcher Bar (hidden on mobile) -->
+  <div class="hidden lg:flex items-center justify-between w-full max-w-5xl px-6 py-3 z-40">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white shadow-sm">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">Zinggati Chilimba</div>
+        <div class="text-[10px] font-semibold text-brand-600 dark:text-brand-400">2027 Native Super-App Prototype</div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <div class="inline-flex bg-white/90 dark:bg-navy-900 p-1 rounded-full border border-slate-300/70 dark:border-slate-700 shadow-xs">
+        <button onclick="setFrameMode(true)" id="btn-frame-mobile" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3"/></svg>
+          Mobile App View
+        </button>
+        <button onclick="setFrameMode(false)" id="btn-frame-web" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 01-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0115 18.257V17.25m6-12V15a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 15V5.25m18 0A2.25 2.25 0 0018.75 3H5.25A2.25 2.25 0 003 5.25m18 0V12a2.25 2.25 0 01-2.25 2.25H5.25A2.25 2.25 0 013 12V5.25"/></svg>
+          Full-Width Web
+        </button>
+      </div>
+      <button onclick="toggleTheme()" class="p-2 rounded-full bg-white dark:bg-navy-900 border border-slate-300/70 dark:border-slate-700 text-slate-600 dark:text-slate-300 cursor-pointer shadow-xs" title="Toggle Theme">
+        <svg id="outer-theme-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- App Viewport Wrapper (either Phone Frame on desktop or Full-Bleed) -->
+  <div id="device-wrapper" class="w-full min-h-screen lg:min-h-0 flex items-center justify-center lg:pb-5">
+    <div id="app-shell" class="w-full min-h-screen lg:min-h-0 bg-slate-50 dark:bg-navy-950 flex flex-col relative transition-all duration-300">
+
+      <!-- Simulated iOS Status Bar (visible only in desktop phone-frame mode) -->
+      <div id="ios-status-bar" class="hidden bg-white/85 dark:bg-navy-900/85 backdrop-blur-xl px-7 pt-3 pb-1.5 items-center justify-between text-[12px] font-bold text-slate-900 dark:text-white shrink-0 z-30 select-none">
+        <span>09:41</span>
+        <!-- Dynamic Island -->
+        <div class="w-24 h-6 bg-slate-950 rounded-full flex items-center justify-end px-2 gap-1.5 shadow-inner">
+          <span class="w-2 h-2 rounded-full bg-emerald-500/80"></span>
+          <span class="w-2.5 h-2.5 rounded-full bg-slate-800 border border-slate-700"></span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M2 18h3v3H2v-3zm5-4h3v7H7v-7zm5-5h3v12h-3V9zm5-5h3v17h-3V4z"/></svg>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 18c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm-4.9-2.3l1.4 1.4C9.4 16.4 10.6 16 12 16s2.6.4 3.5 1.1l1.4-1.4C15.6 14.6 13.9 14 12 14s-3.6.6-4.9 1.7zm-2.8-2.8l1.4 1.4C7.3 13 9.5 12 12 12s4.7 1 6.3 2.3l1.4-1.4C17.7 11.1 15 10 12 10s-5.7 1.1-7.7 2.9z"/></svg>
+          <div class="w-5 h-2.5 border border-current rounded-[3px] p-[1px] flex items-center"><div class="w-full h-full bg-current rounded-[1px]"></div></div>
+        </div>
+      </div>
+
+      <!-- Native Translucent Top App Bar -->
+      <header class="sticky top-0 z-20 bg-white/80 dark:bg-navy-900/80 backdrop-blur-xl border-b border-slate-200/70 dark:border-slate-800/80 px-4 py-2.5 flex items-center justify-between safe-top shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white shadow-xs shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 id="app-title" class="text-[15px] font-extrabold text-slate-900 dark:text-white tracking-tight truncate leading-tight">Zinggati</h1>
+            <div class="flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse"></span>
+              <span id="app-subtitle" class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 truncate">Synced • Offline Ready</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="cyclePlanQuick()" id="header-plan-pill" class="press text-[10px] font-extrabold px-2.5 py-1 rounded-full border cursor-pointer"></button>
+          <button onclick="toggleTheme()" class="press p-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer" title="Toggle Light/Dark">
+            <svg id="header-theme-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Native Content Area -->
+      <main id="app-scroll" class="flex-1 overflow-y-auto no-scrollbar">
+        <div id="app-content" class="px-4 pt-3 pb-24 max-w-4xl mx-auto"></div>
+
+        <!-- Non-Custodial Legal Footer -->
+        <footer class="px-4 pb-24 -mt-16 max-w-4xl mx-auto">
+          <div class="p-3 rounded-2xl bg-slate-100/80 dark:bg-navy-900/70 border border-slate-200/70 dark:border-slate-800 text-[10px] leading-relaxed text-slate-500 dark:text-slate-400 flex items-start gap-2">
+            <svg class="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/>
+            </svg>
+            <span><strong>Non-Custodial Notice:</strong> Zinggati is a record-keeping, coordination, and trust platform. It never holds, collects, or guarantees member funds. All contributions move peer-to-peer. &copy; 2027 Zinggati Tools Zambia.</span>
+          </div>
+        </footer>
+      </main>
+
+      <!-- Floating Native Toast Pill (above bottom bar) -->
+      <div id="toast-container" class="pointer-events-none fixed lg:absolute bottom-20 inset-x-4 z-50 flex flex-col items-center gap-2"></div>
+
+      <!-- Native Bottom Tab Bar -->
+      <nav id="bottom-nav" class="bg-white/90 dark:bg-navy-900/90 backdrop-blur-xl border-t border-slate-200/80 dark:border-slate-800 px-2 pt-1.5 safe-bottom flex items-center justify-around shrink-0 z-30"></nav>
+
+      <!-- Home Indicator (desktop phone frame) -->
+      <div id="home-indicator" class="hidden bg-white/90 dark:bg-navy-900/90 justify-center pb-2 pt-0.5 shrink-0">
+        <div class="w-32 h-1 rounded-full bg-slate-900/20 dark:bg-white/25"></div>
+      </div>
+
+      <!-- Slide-Up Native Bottom Sheet Modal -->
+      <div id="sheet-root" class="hidden fixed lg:absolute inset-0 z-50 bg-slate-950/50 backdrop-blur-[2px] flex items-end justify-center">
+        <div id="sheet-panel" class="w-full max-w-lg bg-white dark:bg-navy-900 rounded-t-[28px] shadow-2xl border-t border-slate-200 dark:border-slate-700 max-h-[88%] flex flex-col overflow-hidden sheet-enter">
+          <div class="pt-3 pb-1 flex justify-center shrink-0 cursor-pointer" onclick="closeSheet()">
+            <div class="w-10 h-1.5 rounded-full bg-slate-300 dark:bg-slate-700"></div>
+          </div>
+          <div id="sheet-body" class="overflow-y-auto no-scrollbar px-5 pb-6 pt-2"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE, LOCALSTORAGE PERSISTENCE & 2027 ZAMBIAN SEED DATA
+    // =========================================================================
+    const STORAGE_KEY = 'zinggati_chilimba_state_v2';
+
+    const DEFAULT_STATE = {
+      theme: 'light',
+      frameMode: true,
+      activeTab: 'dashboard',
+      activeGroupId: 'grp-1',
+      viewMode: 'organizer',
+      memberSearch: '',
+      plan: 'pro',
+      billingCycle: 'monthly',
+      moreSection: 'audit',
+      drawSelectedGroupId: 'grp-1',
+      drawInProgress: false,
+      lockCompletedSlots: true,
+      lastDrawResult: null,
+      smsInput: '',
+      smsParsed: null,
+      auditFilter: 'ALL',
+      auditLog: [
+        { id: 'aud-1', ts: '20 Dec 2026, 09:12 CAT', category: 'SMS', group: 'Lusaka Office K1,000 Monthly', actor: 'Organizer', detail: 'Matched Airtel Money ref MP261218.0912.A4109 for Chanda Mwila (K1,000).' },
+        { id: 'aud-2', ts: '20 Dec 2026, 08:41 CAT', category: 'PAYOUT', group: 'Kamwala Market Weekly K500', actor: 'Organizer', detail: 'Marked Cycle 2 payout Sent to Esther Lungu (Ref: MP261220.0840.K9102).' },
+        { id: 'aud-3', ts: '19 Dec 2026, 17:45 CAT', category: 'PARTIAL', group: 'Lusaka Office K1,000 Monthly', actor: 'Organizer', detail: 'Logged partial payment K400 of K1,000 for Kelvin Zulu (Balance: K600).' },
+        { id: 'aud-4', ts: '18 Dec 2026, 14:20 CAT', category: 'LATE_FEE', group: 'Lusaka Office K1,000 Monthly', actor: 'System', detail: 'Applied K50 late fee to Mutale Chileshe after 48h grace period elapsed.' },
+        { id: 'aud-5', ts: '15 Dec 2026, 11:05 CAT', category: 'DRAW', group: 'Family School Fees Bi-Weekly', actor: 'Organizer', detail: 'Locked group rulebook and applied Verified Draw Seal ZG-SHA-7C1A.' }
+      ],
+      groups: [
+        {
+          id: 'grp-1',
+          name: 'Lusaka Office K1,000 Monthly',
+          slug: 'lusaka-office-1000',
+          ownerName: 'You',
+          rules: 'Pay directly to recipient MoMo before 28th. K50 late fee applies after 2 days grace.',
+          amount: 1000,
+          frequency: 'Monthly',
+          graceDays: 2,
+          lateFeeAmount: 50,
+          cycleCurrent: 3,
+          cycleTotal: 6,
+          nextPayoutDate: '28 Dec 2026',
+          paused: false,
+          organizerSent: false,
+          recipientConfirmed: false,
+          payoutRefId: '',
+          payoutTimestamp: null,
+          passkeyVerified: false,
+          drawSeal: { id: 'ZG-SHA-4B9E-2026', timestamp: '29 Sep 2026, 14:22 CAT' },
+          members: [
+            { id: 'm1', name: 'Chanda Mwila', phone: '0977451203', provider: 'Airtel Money', slot: 1, share: 1, paidAmount: 1000, status: 'Paid', refId: 'MP261218.0912.A4109', lateFee: 0, feeWaived: false, disputed: false, payoutStatus: 'Paid Out', reliability: 98, note: '' },
+            { id: 'm2', name: 'Mulenga Banda', phone: '0966823410', provider: 'MTN MoMo', slot: 2, share: 2, paidAmount: 2000, status: 'Paid', refId: '1294002841', lateFee: 0, feeWaived: false, disputed: false, payoutStatus: 'Paid Out', reliability: 96, note: 'Double slot' },
+            { id: 'm3', name: 'Thandiwe Phiri', phone: '0977910384', provider: 'Airtel Money', slot: 3, share: 1, paidAmount: 1000, status: 'Paid', refId: 'MP261219.1604.A7732', lateFee: 0, feeWaived: false, disputed: false, payoutStatus: 'Up Next', reliability: 100, note: '' },
+            { id: 'm4', name: 'Kelvin Zulu', phone: '0966118923', provider: 'MTN MoMo', slot: 4, share: 1, paidAmount: 400, status: 'Partial', refId: '1294550112', lateFee: 0, feeWaived: false, disputed: false, payoutStatus: 'Upcoming', reliability: 89, note: 'Balance promised Friday' },
+            { id: 'm5', name: 'Mutale Chileshe', phone: '0955340192', provider: 'Zamtel Kwacha', slot: 5, share: 0.5, paidAmount: 0, status: 'Overdue', refId: '', lateFee: 50, feeWaived: false, disputed: false, payoutStatus: 'Upcoming', reliability: 76, note: '' },
+            { id: 'm6', name: 'Bwalya Katongo', phone: '0977650921', provider: 'Airtel Money', slot: 6, share: 0.5, paidAmount: 500, status: 'Paid', refId: 'MP261217.1128.A2091', lateFee: 0, feeWaived: false, disputed: true, payoutStatus: 'Upcoming', reliability: 94, note: 'Verify screenshot' }
+          ]
+        },
+        {
+          id: 'grp-2',
+          name: 'Kamwala Market Weekly K500',
+          slug: 'kamwala-market-500',
+          ownerName: 'You',
+          rules: 'Weekly market contribution every Sunday. Share SMS reference immediately.',
+          amount: 500,
+          frequency: 'Weekly',
+          graceDays: 1,
+          lateFeeAmount: 25,
+          cycleCurrent: 2,
+          cycleTotal: 5,
+          nextPayoutDate: '22 Dec 2026',
+          paused: false,
+          organizerSent: true,
+          recipientConfirmed: false,
+          payoutRefId: 'MP261220.0840.K9102',
+          payoutTimestamp: '20 Dec 2026, 08:41 CAT',
+          passkeyVerified: false,
+          drawSeal: { id: 'ZG-SHA-7C1A-2026', timestamp: '08 Dec 2026, 10:05 CAT' },
+          members: [
+            { id: 'm7', name: 'Joyce Tembo', phone: '0977309812', provider: 'Airtel Money', slot: 1, share: 1, paidAmount: 500, status: 'Paid', refId: 'MP261219.0801.K1012', lateFee: 0, feeWaived: false, disputed: false, payoutStatus: 'Paid Out', reliability: 99, note: '' },
+            { id: 'm8', name: 'Esther Lungu', phone: '0966541289', provider: 'MTN MoMo', slot: 2, share: 1, paidAmount: 500, status: 'Paid', refId: '1294711029', lateFee: 0, feeWaived: false, disputed: false, payoutStatus: 'Up Next', reliability: 95, note: '' },
+            { id: 'm9', name: 'Mary Sakala', phone: '0977882341', provider: 'Airtel Money', slot: 3, share: 1, paidAmount: 500, status: 'Paid', refId: 'MP261219.1219.K5521', lateFee: 0, feeWaived: false, disputed: false, payoutStatus: 'Upcoming', reliability: 97, note: '' },
+            { id: 'm10', name: 'Grace Mbewe', phone: '0955192837', provider: 'Zamtel Kwacha', slot: 4, share: 1, paidAmount: 0, status: 'Pending', refId: '', lateFee: 0, feeWaived: false, disputed: false, payoutStatus: 'Upcoming', reliability: 84, note: '' },
+            { id: 'm11', name: 'Ruth Kunda', phone: '0966774123', provider: 'MTN MoMo', slot: 5, share: 1, paidAmount: 500, status: 'Paid', refId: '1294689921', lateFee: 0, feeWaived: false, disputed: false, payoutStatus: 'Upcoming', reliability: 91, note: '' }
+          ]
+        },
+        {
+          id: 'grp-3',
+          name: 'Family School Fees Bi-Weekly',
+          slug: 'family-school-fees',
+          ownerName: 'You',
+          rules: 'School term savings pool. No late fees during December holiday pause.',
+          amount: 1200,
+          frequency: 'Bi-Weekly',
+          graceDays: 3,
+          lateFeeAmount: 0,
+          cycleCurrent: 1,
+          cycleTotal: 4,
+          nextPayoutDate: '05 Jan 2027',
+          paused: true,
+          organizerSent: false,
+          recipientConfirmed: false,
+          payoutRefId: '',
+          payoutTimestamp: null,
+          passkeyVerified: false,
+          drawSeal: { id: 'ZG-SHA-2E5D-2026', timestamp: '01 Dec 2026, 18:15 CAT' },
+          members: [
+            { id: 'm12', name: 'Natasha Mwale', phone: '0977102938', provider: 'Airtel Money', slot: 1, share: 1, paidAmount: 1200, status: 'Paid', refId: 'MP261215.1720.S8821', lateFee: 0, feeWaived: false, disputed: false, payoutStatus: 'Up Next', reliability: 100, note: '' },
+            { id: 'm13', name: 'Luyando Hamusonde', phone: '0966998877', provider: 'MTN MoMo', slot: 2, share: 1, paidAmount: 1200, status: 'Paid', refId: '1294102983', lateFee: 0, feeWaived: false, disputed: false, payoutStatus: 'Upcoming', reliability: 98, note: '' },
+            { id: 'm14', name: 'Taonga Nyirenda', phone: '0977554433', provider: 'Airtel Money', slot: 3, share: 1, paidAmount: 0, status: 'Pending', refId: '', lateFee: 0, feeWaived: false, disputed: false, payoutStatus: 'Upcoming', reliability: 86, note: '' },
+            { id: 'm15', name: 'Bupe Chipeta', phone: '0966223344', provider: 'MTN MoMo', slot: 4, share: 1, paidAmount: 0, status: 'Pending', refId: '', lateFee: 0, feeWaived: false, disputed: false, payoutStatus: 'Upcoming', reliability: 92, note: '' }
+          ]
+        }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          theme: state.theme,
+          frameMode: state.frameMode,
+          activeGroupId: state.activeGroupId,
+          plan: state.plan,
+          billingCycle: state.billingCycle,
+          auditLog: state.auditLog,
+          groups: state.groups
+        }));
+      } catch (e) { /* storage full/restricted fallback */ }
+    }
+
+    function resetDemoData() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      Object.assign(state, JSON.parse(JSON.stringify(DEFAULT_STATE)));
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      showToast('Demo data restored to defaults', 'info');
+      render();
+    }
+
+    const state = loadState();
+    document.documentElement.classList.toggle('dark', state.theme === 'dark');
+
+    const sampleSmsList = [
+      { label: 'MTN MoMo • K1,000', text: 'You have received ZMW 1,000.00 from KELVIN ZULU (260966118923). Transaction ID: 1294857382. Your new balance is ZMW 6,000.00. Date: 2026-12-20 14:32.' },
+      { label: 'Airtel Partial • K300', text: 'Trans ID: MP261220.1432.A94821. You have received K300.00 from KELVIN ZULU 0966118923. Balance: K4,300.00.' },
+      { label: 'Zamtel • K500', text: 'Confirmed. You received K500 from GRACE MBEWE (0955192837) via Zamtel Kwacha. Ref: ZM202612209912. Thank you.' },
+      { label: 'Duplicate Ref Test', text: 'Trans ID: MP261218.0912.A4109. You have received K1,000.00 from CHANDA MWILA 0977451203. Balance: K5,000.00.' }
+    ];
+
+    const tabs = [
+      { id: 'dashboard', label: 'Home', title: 'Zinggati', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/>` },
+      { id: 'ledger', label: 'Ledger', title: 'Group Ledger', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z"/>` },
+      { id: 'draw', label: 'Draw', title: 'Fairness Draw', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.678 48.678 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3l-3 3"/>` },
+      { id: 'sms', label: 'Log SMS', title: 'SMS Paste-to-Log', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/>` },
+      { id: 'more', label: 'More', title: 'Audit & Plans', icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>` }
+    ];
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    const isProActive = () => state.plan === 'pro' || state.plan === 'cycle';
+    const formatZMW = (v) => 'K' + Number(v || 0).toLocaleString('en-ZM');
+    const nowCAT = () => new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' CAT';
+    const getActiveGroup = () => state.groups.find(g => g.id === state.activeGroupId) || state.groups[0];
+    const getExpectedAmount = (g, m) => Math.round(g.amount * (m.share || 1));
+    const getRecipientForGroup = (g) => g.members.find(m => m.payoutStatus === 'Up Next') || g.members.find(m => m.slot === g.cycleCurrent) || g.members[0];
+
+    function addAudit(category, groupName, detail, actor = 'Organizer') {
+      state.auditLog.unshift({ id: 'aud-' + Date.now(), ts: nowCAT(), category, group: groupName, actor, detail });
+      saveState();
+    }
+
+    function getGroupStats(group) {
+      let potExpected = 0, potCollected = 0, paidCount = 0, overdueCount = 0, partialCount = 0;
+      group.members.forEach(m => {
+        potExpected += getExpectedAmount(group, m);
+        potCollected += Number(m.paidAmount || 0);
+        if (m.status === 'Paid') paidCount++;
+        if (m.status === 'Overdue') overdueCount++;
+        if (m.status === 'Partial') partialCount++;
+      });
+      const pct = potExpected ? Math.min(100, Math.round((potCollected / potExpected) * 100)) : 0;
+      let health = { label: 'Healthy', cls: 'bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300' };
+      if (group.paused) health = { label: 'Paused', cls: 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300' };
+      else if (overdueCount > 0) health = { label: 'Needs Nudge', cls: 'bg-rose-50 dark:bg-rose-900/30 text-rose-700 dark:text-rose-300' };
+      else if (partialCount > 0 || pct < 100) health = { label: 'In Progress', cls: 'bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300' };
+      return { potExpected, potCollected, paidCount, overdueCount, partialCount, total: group.members.length, pct, health };
+    }
+
+    function setFrameMode(isPhone) {
+      state.frameMode = isPhone;
+      applyFrameMode();
+    }
+
+    function applyFrameMode() {
+      const shell = document.getElementById('app-shell');
+      const status = document.getElementById('ios-status-bar');
+      const indicator = document.getElementById('home-indicator');
+      const btnMob = document.getElementById('btn-frame-mobile');
+      const btnWeb = document.getElementById('btn-frame-web');
+      const isDesktop = window.innerWidth >= 1024;
+
+      if (isDesktop && state.frameMode) {
+        shell.className = 'phone-frame bg-slate-50 dark:bg-navy-950 transition-all duration-300';
+        status.classList.remove('hidden'); status.classList.add('flex');
+        indicator.classList.remove('hidden'); indicator.classList.add('flex');
+      } else {
+        shell.className = 'w-full min-h-screen bg-slate-50 dark:bg-navy-950 flex flex-col relative transition-all duration-300';
+        status.classList.add('hidden'); status.classList.remove('flex');
+        indicator.classList.add('hidden'); indicator.classList.remove('flex');
+      }
+
+      if (btnMob && btnWeb) {
+        btnMob.className = `px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${state.frameMode ? 'bg-navy-900 dark:bg-brand-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300'}`;
+        btnWeb.className = `px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${!state.frameMode ? 'bg-navy-900 dark:bg-brand-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300'}`;
+      }
+    }
+
+    window.addEventListener('resize', applyFrameMode);
+
+    function toggleTheme() {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      saveState();
+      renderChrome();
+    }
+
+    function cyclePlanQuick() {
+      const order = ['free', 'cycle', 'pro'];
+      state.plan = order[(order.indexOf(state.plan) + 1) % order.length];
+      const labels = { free: 'Free Plan (K0)', cycle: 'Cycle Pass (K25)', pro: 'Captain Pro (K79/mo)' };
+      saveState();
+      showToast(`Switched to ${labels[state.plan]}`, 'info');
+      render();
+    }
+
+    function copyText(text, msg = 'Copied to clipboard!') {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); document.body.removeChild(ta);
+        showToast(msg, 'success');
+      } catch (e) { showToast('Copy unavailable', 'error'); }
+    }
+
+    function exportAuditCSV() {
+      if (!isProActive()) return showToast('Upgrade to Cycle Pass or Pro to export CSV', 'error');
+      const csv = 'Timestamp,Category,Group,Actor,Detail\n' + state.auditLog.map(a =>
+        `"${a.ts}","${a.category}","${a.group}","${a.actor}","${a.detail.replace(/"/g, '""')}"`
+      ).join('\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+      const a = document.createElement('a'); a.href = url; a.download = 'zinggati-audit-2027.csv';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+      showToast('CSV audit statement exported!');
+    }
+
+    function showToast(message, type = 'success') {
+      const c = document.getElementById('toast-container');
+      const t = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-navy-900 dark:bg-brand-600' : 'bg-navy-900 dark:bg-slate-800';
+      t.className = `${bg} text-white px-4 py-2.5 rounded-full shadow-xl border border-white/15 text-xs font-semibold flex items-center gap-2 animate-in max-w-full`;
+      t.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${type==='error'?'bg-rose-200':'bg-brand-400'} shrink-0"></span><span class="truncate">${message}</span>`;
+      c.appendChild(t);
+      setTimeout(() => {
+        t.style.opacity = '0'; t.style.transform = 'translateY(6px)'; t.style.transition = 'all .2s ease';
+        setTimeout(() => t.remove(), 220);
+      }, 2600);
+    }
+
+    function openSheet(html) {
+      document.getElementById('sheet-body').innerHTML = html;
+      document.getElementById('sheet-root').classList.remove('hidden');
+    }
+    function closeSheet() {
+      document.getElementById('sheet-root').classList.add('hidden');
+    }
+    document.getElementById('sheet-root').addEventListener('click', (e) => { if (e.target.id === 'sheet-root') closeSheet(); });
+
+    function navigateTo(tab, groupId = null) {
+      state.activeTab = tab;
+      if (groupId) state.activeGroupId = groupId;
+      render();
+      document.getElementById('app-scroll').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // CHROME (TOP BAR, BOTTOM TAB BAR)
+    // =========================================================================
+    function renderChrome() {
+      const sun = `<path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/>`;
+      const moon = `<path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/>`;
+      document.getElementById('header-theme-icon').innerHTML = state.theme === 'dark' ? sun : moon;
+      const outerIcon = document.getElementById('outer-theme-icon');
+      if (outerIcon) outerIcon.innerHTML = state.theme === 'dark' ? sun : moon;
+
+      const cur = tabs.find(t => t.id === state.activeTab) || tabs[0];
+      document.getElementById('app-title').textContent = cur.title;
+
+      const pill = document.getElementById('header-plan-pill');
+      const paid = isProActive();
+      pill.className = `press text-[10px] font-extrabold px-2.5 py-1 rounded-full border cursor-pointer ${
+        paid ? 'bg-brand-600 text-white border-brand-600' : 'bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-700'
+      }`;
+      pill.textContent = state.plan === 'pro' ? 'PRO' : state.plan === 'cycle' ? 'CYCLE' : 'FREE';
+
+      document.getElementById('bottom-nav').innerHTML = tabs.map(t => {
+        const active = state.activeTab === t.id;
+        return `
+          <button onclick="navigateTo('${t.id}')" class="press flex-1 flex flex-col items-center justify-center gap-0.5 py-1 cursor-pointer">
+            <div class="px-3.5 py-1 rounded-full transition-colors ${active ? 'bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300' : 'text-slate-400 dark:text-slate-500'}">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="${active ? '2.2' : '1.8'}" viewBox="0 0 24 24">${t.icon}</svg>
+            </div>
+            <span class="text-[10px] font-bold ${active ? 'text-brand-700 dark:text-brand-300' : 'text-slate-500 dark:text-slate-400'}">${t.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      applyFrameMode();
+    }
+
+    // =========================================================================
+    // TAB 1: COMMAND CENTER (HOME)
+    // =========================================================================
+    function renderDashboard() {
+      let totalExpected = 0, totalCollected = 0, overdueTotal = 0, disputedTotal = 0;
+      state.groups.forEach(g => {
+        const s = getGroupStats(g);
+        totalExpected += s.potExpected;
+        totalCollected += s.potCollected;
+        overdueTotal += s.overdueCount;
+        disputedTotal += g.members.filter(m => m.disputed).length;
+      });
+      const health = totalExpected ? Math.round((totalCollected / totalExpected) * 100) : 0;
+
+      return `
+        <div class="space-y-4 animate-in">
+          <!-- Hero Balance Card (Revolut/Monzo Style) -->
+          <div class="rounded-[24px] bg-gradient-to-br from-navy-900 via-navy-800 to-brand-900 text-white p-5 shadow-lg relative overflow-hidden">
+            <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-brand-500/15 blur-2xl"></div>
+            <div class="flex items-center justify-between text-[11px] font-semibold text-slate-300">
+              <span>Active Pool Volume</span>
+              <span class="px-2 py-0.5 rounded-full bg-white/10 text-brand-300 text-[10px] font-bold">Non-Custodial</span>
+            </div>
+            <div class="text-3xl font-extrabold tracking-tight mt-1">${formatZMW(totalExpected)}</div>
+            <div class="mt-3 flex items-center justify-between text-xs text-slate-300">
+              <span>Collected: <strong class="text-white">${formatZMW(totalCollected)}</strong></span>
+              <span class="font-bold text-brand-300">${health}% health</span>
+            </div>
+            <div class="w-full h-1.5 bg-white/15 rounded-full mt-2 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-brand-400 to-emerald-300 rounded-full" style="width:${health}%"></div>
+            </div>
+          </div>
+
+          <!-- Circular Quick Actions Row -->
+          <div class="grid grid-cols-4 gap-2 pt-1">
+            ${[
+              { label: 'New Group', fn: `openCreateGroupSheet()`, icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>` },
+              { label: 'Add Member', fn: `openAddMemberSheet('${state.activeGroupId}')`, icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z"/>` },
+              { label: 'Log SMS', fn: `navigateTo('sms')`, icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"/>` },
+              { label: 'Run Draw', fn: `navigateTo('draw')`, icon: `<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 12c0-1.232-.046-2.453-.138-3.662a4.006 4.006 0 00-3.7-3.7 48.678 48.678 0 00-7.324 0 4.006 4.006 0 00-3.7 3.7c-.017.22-.032.441-.046.662M19.5 12l3-3m-3 3l-3-3m-12 3c0 1.232.046 2.453.138 3.662a4.006 4.006 0 003.7 3.7 48.656 48.656 0 007.324 0 4.006 4.006 0 003.7-3.7c.017-.22.032-.441.046-.662M4.5 12l3 3m-3-3l-3 3"/>` }
+            ].map(a => `
+              <button onclick="${a.fn}" class="press flex flex-col items-center gap-1.5 cursor-pointer">
+                <div class="w-12 h-12 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 shadow-xs flex items-center justify-center text-brand-600 dark:text-brand-400">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">${a.icon}</svg>
+                </div>
+                <span class="text-[11px] font-semibold text-slate-700 dark:text-slate-300">${a.label}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Ready-to-Share Onboarding Card for First 2 Waiting Users -->
+          <div class="bg-gradient-to-r from-brand-700 to-navy-900 text-white rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-gold-400">Early Access • Ready to Share</div>
+              <div class="text-xs font-bold mt-0.5 truncate">Invite your first Chilimba captains</div>
+              <div class="text-[11px] text-brand-100/90 mt-0.5">All edits save automatically on device.</div>
+            </div>
+            <button onclick="copyText('Try Zinggati Chilimba (Non-Custodial Chilimba Manager): Create your group, add members, run a verified draw & log MoMo SMS refs in seconds! https://zinggati.zm/start', 'Invite message copied!')" class="press shrink-0 px-3 py-2 rounded-xl bg-gold-500 text-navy-950 text-[11px] font-extrabold cursor-pointer">Share</button>
+          </div>
+
+          <!-- Mini KPI Pair -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3.5">
+              <div class="text-[11px] font-semibold text-slate-500">Overdue / Disputed</div>
+              <div class="text-xl font-extrabold mt-0.5 text-rose-600">${overdueTotal} <span class="text-sm text-amber-500">/ ${disputedTotal}</span></div>
+            </div>
+            <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3.5">
+              <div class="text-[11px] font-semibold text-slate-500">Active Circles</div>
+              <div class="text-xl font-extrabold mt-0.5 text-slate-900 dark:text-white">${state.groups.length}</div>
+            </div>
+          </div>
+
+          <!-- AI Smart Insights Strip -->
+          <div class="bg-amber-50/90 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 rounded-2xl p-3.5 flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 text-sm">&#10024;</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-amber-900 dark:text-amber-300">AI Insight • Optimal Nudge Time</div>
+              <p class="text-[11px] text-amber-800/90 dark:text-amber-200/80 mt-0.5 leading-snug">Send reminders 48h before month-end (26th Dec, 08:30 CAT) for +22% faster payouts. ${disputedTotal > 0 ? `<strong>${disputedTotal} flagged ref</strong> needs review.` : ''}</p>
+            </div>
+          </div>
+
+          <!-- Your Chilimba Circles -->
+          <div>
+            <div class="flex items-center justify-between mb-2 px-1">
+              <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">Your Circles</h2>
+              <button onclick="openCreateGroupSheet()" class="text-xs font-bold text-brand-600 dark:text-brand-400 cursor-pointer">+ New Group</button>
+            </div>
+            <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
+              ${state.groups.map(g => {
+                const s = getGroupStats(g);
+                const rec = getRecipientForGroup(g);
+                return `
+                  <div class="p-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
+                    <div class="flex items-start justify-between gap-2">
+                      <button onclick="navigateTo('ledger', '${g.id}')" class="min-w-0 flex-1 text-left cursor-pointer">
+                        <div class="font-bold text-sm text-slate-900 dark:text-white truncate">${g.name}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">${formatZMW(g.amount)} • ${g.frequency} • ${g.members.length} members</div>
+                      </button>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${s.health.cls}">${s.health.label}</span>
+                        <button onclick="openEditGroupSheet('${g.id}')" class="press p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer" title="Edit Group">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                    <button onclick="navigateTo('ledger', '${g.id}')" class="w-full text-left cursor-pointer">
+                      <div class="mt-2.5 flex items-center gap-2">
+                        <div class="flex-1 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                          <div class="h-full bg-brand-500 rounded-full" style="width:${s.pct}%"></div>
+                        </div>
+                        <span class="text-[11px] font-bold text-slate-700 dark:text-slate-300">${s.pct}%</span>
+                      </div>
+                      <div class="mt-1.5 flex justify-between text-[10px] text-slate-400">
+                        <span>Owner: <strong class="text-slate-600 dark:text-slate-300">${g.ownerName || 'You'}</strong> • Next: ${rec ? rec.name : '—'}</span>
+                        <span>${g.nextPayoutDate}</span>
+                      </div>
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TAB 2: ACTIVE GROUP LEDGER
+    // =========================================================================
+    function renderLedger() {
+      const group = getActiveGroup();
+      const stats = getGroupStats(group);
+      const rec = getRecipientForGroup(group);
+      const isPro = isProActive();
+      const filteredMembers = [...group.members]
+        .sort((a, b) => a.slot - b.slot)
+        .filter(m => !state.memberSearch || m.name.toLowerCase().includes(state.memberSearch.toLowerCase()) || (m.phone || '').includes(state.memberSearch));
+
+      const chips = `
+        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 -mx-4 px-4">
+          ${state.groups.map(g => `
+            <button onclick="state.activeGroupId='${g.id}'; state.memberSearch=''; render();" class="press shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
+              g.id === group.id
+                ? 'bg-navy-900 dark:bg-brand-600 text-white border-navy-900 dark:border-brand-600'
+                : 'bg-white dark:bg-navy-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800'
+            }">${g.name.split(' ').slice(0, 2).join(' ')}</button>
+          `).join('')}
+          <button onclick="openCreateGroupSheet()" class="press shrink-0 px-3 py-1.5 rounded-full text-xs font-bold border border-dashed border-brand-500 text-brand-700 dark:text-brand-300 cursor-pointer">+ New</button>
+        </div>
+      `;
+
+      return `
+        <div class="space-y-4 animate-in">
+          ${chips}
+          <!-- Cycle Pot & Owner Controls -->
+          <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4">
+            <div class="flex justify-between items-start gap-2">
+              <div class="min-w-0">
+                <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-gold-400/20 text-gold-600 dark:text-gold-400 text-[10px] font-extrabold mb-1">
+                  <span>Managed by ${group.ownerName || 'You'} · Owner</span>
+                </div>
+                <div class="text-sm font-extrabold text-slate-900 dark:text-white truncate">${group.name}</div>
+                <div class="text-[11px] font-semibold text-slate-500">Cycle ${group.cycleCurrent}/${group.cycleTotal} • ${group.frequency} • Due ${group.nextPayoutDate}</div>
+              </div>
+              <button onclick="openEditGroupSheet('${group.id}')" class="press shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-bold flex items-center gap-1 cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+                Edit
+              </button>
+            </div>
+            <div class="text-2xl font-extrabold text-slate-900 dark:text-white mt-2">${formatZMW(stats.potCollected)} <span class="text-sm font-medium text-slate-400">/ ${formatZMW(stats.potExpected)}</span></div>
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full mt-2 overflow-hidden"><div class="h-full bg-brand-600 rounded-full" style="width:${stats.pct}%"></div></div>
+            ${group.rules ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 leading-snug bg-slate-50 dark:bg-slate-800/60 p-2 rounded-xl">${group.rules}</p>` : ''}
+            <div class="grid grid-cols-3 gap-2 mt-3">
+              <button onclick="openAddMemberSheet('${group.id}')" class="press py-2 rounded-xl bg-brand-600 text-white text-[11px] font-bold cursor-pointer">+ Add Member</button>
+              <button onclick="togglePauseCycle('${group.id}')" class="press py-2 rounded-xl text-[11px] font-bold border border-slate-200 dark:border-slate-700 cursor-pointer ${group.paused?'bg-amber-100 text-amber-800':'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}">${group.paused?'Resume':'Pause'}</button>
+              <button onclick="openSwapSheet('${group.id}')" class="press py-2 rounded-xl text-[11px] font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer">Swap Turns</button>
+            </div>
+          </div>
+
+          <!-- Dual-Confirmation Recipient Card -->
+          ${rec ? `
+          <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 space-y-3">
+            <div class="flex items-start justify-between">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">Up Next • Slot #${rec.slot}</div>
+                <div class="text-base font-extrabold text-slate-900 dark:text-white">${rec.name}</div>
+                <div class="text-xs text-slate-500">${rec.provider} • ${rec.phone}</div>
+              </div>
+              <button onclick="openReceiptSheet('${group.id}')" class="press text-[11px] font-bold px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 cursor-pointer">Receipt</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="toggleOrganizerSent('${group.id}')" class="press p-2.5 rounded-xl border text-left cursor-pointer ${group.organizerSent?'bg-brand-50 dark:bg-brand-900/30 border-brand-400':'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'}">
+                <div class="text-[11px] font-bold text-slate-900 dark:text-white">1. Mark Sent</div>
+                <div class="text-[10px] text-slate-500 truncate">${group.organizerSent ? group.payoutRefId : 'Tap to confirm'}</div>
+              </button>
+              <button onclick="openPasskeyConfirmSheet('${group.id}')" class="press p-2.5 rounded-xl border text-left cursor-pointer ${group.recipientConfirmed?'bg-brand-50 dark:bg-brand-900/30 border-brand-400':'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'}">
+                <div class="text-[11px] font-bold text-slate-900 dark:text-white">2. Passkey Verify</div>
+                <div class="text-[10px] text-slate-500">${group.recipientConfirmed ? 'Verified &#128274;' : 'FaceID confirm'}</div>
+              </button>
+            </div>
+          </div>
+          ` : ''}
+
+          <!-- Member Search & Roster -->
+          <div class="flex items-center gap-2">
+            <input type="search" value="${state.memberSearch}" oninput="state.memberSearch=this.value; render();" placeholder="Search members or phone..." class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800 text-xs focus:outline-none focus:border-brand-500"/>
+            <button onclick="copyText('https://zinggati.zm/c/${group.slug}', 'Read-only link copied!')" class="press shrink-0 px-3 py-2 rounded-xl bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-xs font-bold cursor-pointer">Share</button>
+          </div>
+
+          <!-- Native Member List -->
+          <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800 overflow-hidden">
+            ${filteredMembers.length === 0 ? `
+              <div class="p-6 text-center space-y-2">
+                <div class="text-sm font-bold text-slate-700 dark:text-slate-300">No members yet</div>
+                <p class="text-xs text-slate-500">Add your first member to start tracking contributions.</p>
+                <button onclick="openAddMemberSheet('${group.id}')" class="press mt-2 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold cursor-pointer">+ Add First Member</button>
+              </div>
+            ` : filteredMembers.map(m => {
+              const exp = getExpectedAmount(group, m);
+              const badge = m.status==='Paid'?'bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300'
+                : m.status==='Partial'?'bg-amber-50 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'
+                : m.status==='Overdue'?'bg-rose-50 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'
+                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+              return `
+                <div class="p-3.5 space-y-2">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-[11px] font-bold text-slate-400">#${m.slot}</span>
+                        <span class="font-bold text-sm text-slate-900 dark:text-white">${m.name}</span>
+                        <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-navy-900 text-white dark:bg-slate-700">${m.share}x</span>
+                        ${m.disputed ? `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Disputed</span>` : ''}
+                      </div>
+                      <div class="text-[11px] text-slate-500 mt-0.5">${m.provider} • ${m.phone}</div>
+                      <div class="text-[11px] text-slate-500 mt-0.5">${formatZMW(m.paidAmount)} / ${formatZMW(exp)} • Trust: ${isPro ? `<strong class="${m.reliability>=90?'text-brand-600':'text-amber-600'}">${m.reliability}%</strong>` : `<span class="blur-[2px] select-none">95%</span>`}</div>
+                      ${m.note ? `<div class="text-[10px] text-slate-400 italic mt-0.5">${m.note}</div>` : ''}
+                      ${m.lateFee>0 && !m.feeWaived ? `<div class="text-[10px] font-bold text-rose-600 mt-0.5">+K${m.lateFee} late fee • <button onclick="waiveFee('${group.id}','${m.id}')" class="underline cursor-pointer">Waive</button></div>` : ''}
+                    </div>
+                    <div class="flex flex-col items-end gap-1.5 shrink-0">
+                      <div class="flex items-center gap-1">
+                        <button onclick="moveMemberSlot('${group.id}','${m.id}',-1)" ${m.slot <= 1 ? 'disabled' : ''} class="press p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 disabled:opacity-30 cursor-pointer" title="Move Up (Earlier Payout)">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5"/></svg>
+                        </button>
+                        <button onclick="moveMemberSlot('${group.id}','${m.id}',1)" ${m.slot >= group.members.length ? 'disabled' : ''} class="press p-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 disabled:opacity-30 cursor-pointer" title="Move Down (Later Payout)">
+                          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                        </button>
+                        <button onclick="openEditMemberSheet('${group.id}','${m.id}')" class="press text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">Edit</button>
+                      </div>
+                      <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badge}">${m.status}</span>
+                    </div>
+                  </div>
+                  ${m.inviteAccepted === false ? `
+                  <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-[10px] font-extrabold text-amber-800 dark:text-amber-300">&#128273; Pending Invite Key</div>
+                      <div class="text-[10px] font-mono text-amber-700/80 dark:text-amber-200/70 truncate">zinggati.zm/j/${m.inviteKey || 'pending'}</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button onclick="copyText('https://zinggati.zm/j/${m.inviteKey}', 'Invite key link copied!')" class="press px-2 py-1 rounded-lg bg-white dark:bg-slate-800 text-amber-800 dark:text-amber-300 text-[10px] font-bold border border-amber-200 dark:border-amber-700 cursor-pointer">Copy Key</button>
+                      <button onclick="acceptMemberInvite('${group.id}','${m.id}')" class="press px-2 py-1 rounded-lg bg-amber-500 text-navy-950 text-[10px] font-extrabold cursor-pointer">Accept</button>
+                    </div>
+                  </div>
+                  ` : ''}
+                  <div class="flex gap-1.5">
+                    <button onclick="openPartialPaySheet('${group.id}','${m.id}')" class="press flex-1 py-1.5 rounded-xl bg-brand-600 text-white text-[11px] font-bold cursor-pointer">Log Pay</button>
+                    <button onclick="toggleDispute('${group.id}','${m.id}')" class="press px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold cursor-pointer">${m.disputed?'Clear':'Flag'}</button>
+                    <button onclick="openSubstituteSheet('${group.id}','${m.id}')" class="press px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] font-semibold cursor-pointer">Replace</button>
+                    <button onclick="openWhatsAppSheet('${group.id}','${m.id}')" class="press px-2.5 py-1.5 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300 text-[11px] font-bold cursor-pointer">WA</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMemberReadOnly(group, stats, rec, isPro) {
+      return `
+        <div class="mt-2 bg-white dark:bg-navy-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+          <div class="bg-gradient-to-br from-brand-700 to-navy-900 text-white p-5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-brand-200 flex justify-between">
+              <span>zinggati.zm/c/${group.slug}</span>
+              <span>READ-ONLY</span>
+            </div>
+            <h2 class="text-lg font-extrabold mt-1.5">${group.name}</h2>
+            <p class="text-xs text-brand-100">${formatZMW(group.amount)} • Cycle ${group.cycleCurrent}/${group.cycleTotal} • Seal ${group.drawSeal.id.slice(-4)}</p>
+            <div class="w-full h-1.5 bg-white/20 rounded-full mt-3 overflow-hidden"><div class="h-full bg-white" style="width:${stats.pct}%"></div></div>
+          </div>
+          <div class="p-4 space-y-3">
+            <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 flex items-center justify-between">
+              <div class="text-xs"><div class="text-slate-500">Pay Directly To</div><strong class="text-slate-900 dark:text-white">${rec.name} • ${rec.phone}</strong></div>
+              <button onclick="copyText('${rec.phone}', 'MoMo copied!')" class="press px-3 py-1.5 rounded-xl bg-brand-600 text-white text-xs font-bold cursor-pointer">Copy</button>
+            </div>
+            <div class="divide-y divide-slate-100 dark:divide-slate-800">
+              ${[...group.members].sort((a,b)=>a.slot-b.slot).map(m => `
+                <div class="py-2.5 flex justify-between text-xs">
+                  <span class="font-semibold text-slate-800 dark:text-slate-200">#${m.slot} ${m.name} (${m.share}x)</span>
+                  <span class="font-bold ${m.status==='Paid'?'text-brand-600':m.status==='Partial'?'text-amber-600':'text-slate-500'}">${m.status}</span>
+                </div>
+              `).join('')}
+            </div>
+            <div class="pt-2 text-center text-[10px] text-slate-400">
+              ${isPro ? 'Custom Branding Active (Pro)' : 'Powered by <strong class="text-brand-600">Zinggati Chilimba</strong>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Bottom Sheet Actions
+    function togglePauseCycle(id) {
+      const g = state.groups.find(x => x.id === id); g.paused = !g.paused;
+      addAudit('RULEBOOK', g.name, g.paused ? 'Holiday/Emergency pause enabled.' : 'Cycle resumed.');
+      showToast(g.paused ? 'Cycle paused' : 'Cycle resumed', 'info'); render();
+    }
+    function waiveFee(gid, mid) {
+      const g = state.groups.find(x => x.id === gid), m = g.members.find(x => x.id === mid); m.feeWaived = true;
+      addAudit('LATE_FEE', g.name, `Waived K${m.lateFee} late fee for ${m.name}.`);
+      showToast(`Waived fee for ${m.name}`); render();
+    }
+    function toggleDispute(gid, mid) {
+      const g = state.groups.find(x => x.id === gid), m = g.members.find(x => x.id === mid); m.disputed = !m.disputed;
+      addAudit('FLAG', g.name, `${m.disputed ? 'Flagged' : 'Cleared'} dispute for ${m.name}.`);
+      showToast(m.disputed ? 'Flagged Under Review' : 'Dispute cleared', 'info'); render();
+    }
+    function toggleOrganizerSent(gid) {
+      const g = state.groups.find(x => x.id === gid); g.organizerSent = !g.organizerSent;
+      if (g.organizerSent) {
+        g.payoutRefId = g.payoutRefId || 'MP261220.' + Math.floor(1000 + Math.random()*9000) + '.P1';
+        g.payoutTimestamp = nowCAT();
+        addAudit('PAYOUT', g.name, `Marked payout Sent (${g.payoutRefId}).`);
+      }
+      render();
+    }
+
+    function openPasskeyConfirmSheet(gid) {
+      const g = state.groups.find(x => x.id === gid);
+      if (g.recipientConfirmed) { g.recipientConfirmed = false; render(); return; }
+      openSheet(`
+        <div class="text-center py-4 space-y-4">
+          <div class="relative w-20 h-20 mx-auto flex items-center justify-center">
+            <div class="absolute inset-0 rounded-full border-2 border-brand-500 faceid-ring"></div>
+            <div class="w-16 h-16 rounded-full bg-brand-50 dark:bg-brand-900/40 flex items-center justify-center text-brand-600 dark:text-brand-400">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7.864 4.243A7.5 7.5 0 0119.5 10.5c0 2.92-.556 5.709-1.568 8.268M5.742 6.364A7.465 7.465 0 004.5 10.5a7.464 7.464 0 01-1.15 3.993m1.989 3.559A11.209 11.209 0 008.25 10.5a3.75 3.75 0 117.5 0c0 .527-.021 1.049-.064 1.565M12 10.5a14.94 14.94 0 01-3.6 9.75m6.633-4.596a18.666 18.666 0 01-2.485 5.33"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Passkey Verification</h3>
+            <p class="text-xs text-slate-500 mt-1">Simulate FaceID / biometric sign-off for ${getRecipientForGroup(g).name}</p>
+          </div>
+          <button onclick="confirmPasskey('${gid}')" class="press w-full py-3 rounded-2xl bg-brand-600 text-white text-sm font-bold cursor-pointer">Verify & Confirm Receipt</button>
+        </div>
+      `);
+    }
+
+    function confirmPasskey(gid) {
+      const g = state.groups.find(x => x.id === gid);
+      g.organizerSent = true; g.recipientConfirmed = true; g.passkeyVerified = true;
+      g.payoutRefId = g.payoutRefId || 'MP261220.' + Math.floor(1000 + Math.random()*9000) + '.P1';
+      g.payoutTimestamp = nowCAT();
+      addAudit('PAYOUT', g.name, `Recipient confirmed via Passkey/Biometric.`, getRecipientForGroup(g).name);
+      closeSheet(); showToast('Passkey Dual-Confirmation verified!'); render();
+    }
+
+    function openPartialPaySheet(gid, mid) {
+      const g = state.groups.find(x => x.id === gid), m = g.members.find(x => x.id === mid);
+      const exp = getExpectedAmount(g, m);
+      openSheet(`
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Log Payment</h3>
+        <p class="text-xs text-slate-500">${m.name} (${m.share}x share • ${formatZMW(exp)})</p>
+        <form onsubmit="savePartialPay(event,'${gid}','${mid}')" class="mt-4 space-y-3">
+          <input id="pp-amt" type="number" min="0" max="${exp}" value="${exp}" class="w-full px-4 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-bold"/>
+          <input id="pp-ref" value="${m.refId}" placeholder="Mobile Money Ref ID" class="w-full px-4 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono"/>
+          <button type="submit" class="press w-full py-3 rounded-2xl bg-brand-600 text-white text-sm font-bold cursor-pointer">Save Payment</button>
+        </form>
+      `);
+    }
+    function savePartialPay(e, gid, mid) {
+      e.preventDefault();
+      const g = state.groups.find(x => x.id === gid), m = g.members.find(x => x.id === mid);
+      const exp = getExpectedAmount(g, m), amt = Number(document.getElementById('pp-amt').value || 0);
+      m.paidAmount = amt; m.refId = document.getElementById('pp-ref').value.trim();
+      m.status = amt >= exp ? 'Paid' : amt > 0 ? 'Partial' : 'Pending';
+      addAudit(m.status==='Partial'?'PARTIAL':'SMS', g.name, `Logged ${formatZMW(amt)} for ${m.name} (Ref: ${m.refId || 'Manual'}).`);
+      closeSheet(); showToast(`Saved ${formatZMW(amt)} for ${m.name}`); render();
+    }
+
+    function openSwapSheet(gid) {
+      const g = state.groups.find(x => x.id === gid);
+      openSheet(`
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-3">Swap Payout Turns</h3>
+        <form onsubmit="handleSwap(event,'${gid}')" class="space-y-3">
+          <select id="sw-a" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">${g.members.map(m=>`<option value="${m.id}">#${m.slot} ${m.name}</option>`).join('')}</select>
+          <select id="sw-b" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">${g.members.map((m,i)=>`<option value="${m.id}" ${i===1?'selected':''}>#${m.slot} ${m.name}</option>`).join('')}</select>
+          <input id="sw-reason" required placeholder="Reason (e.g., School fees)" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+          <button type="submit" class="press w-full py-3 rounded-2xl bg-brand-600 text-white text-sm font-bold cursor-pointer">Approve Swap</button>
+        </form>
+      `);
+    }
+    function handleSwap(e, gid) {
+      e.preventDefault();
+      const g = state.groups.find(x => x.id === gid);
+      const a = g.members.find(x => x.id === document.getElementById('sw-a').value);
+      const b = g.members.find(x => x.id === document.getElementById('sw-b').value);
+      if (a.id === b.id) return showToast('Pick two different members', 'error');
+      [a.slot, b.slot] = [b.slot, a.slot]; [a.payoutStatus, b.payoutStatus] = [b.payoutStatus, a.payoutStatus];
+      addAudit('SWAP', g.name, `Swapped ${a.name} & ${b.name}. Reason: ${document.getElementById('sw-reason').value}`);
+      closeSheet(); showToast('Turns swapped!'); render();
+    }
+
+    function openSubstituteSheet(gid, mid) {
+      const g = state.groups.find(x => x.id === gid), m = g.members.find(x => x.id === mid);
+      openSheet(`
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Substitute Member</h3>
+        <p class="text-xs text-slate-500 mb-3">Replace ${m.name} on Slot #${m.slot}</p>
+        <form onsubmit="handleSubstitute(event,'${gid}','${mid}')" class="space-y-3">
+          <input id="sub-name" required placeholder="New full name" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+          <input id="sub-phone" required placeholder="Mobile money number" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+          <button type="submit" class="press w-full py-3 rounded-2xl bg-brand-600 text-white text-sm font-bold cursor-pointer">Confirm Replace</button>
+        </form>
+      `);
+    }
+    function handleSubstitute(e, gid, mid) {
+      e.preventDefault();
+      const g = state.groups.find(x => x.id === gid), m = g.members.find(x => x.id === mid);
+      const old = m.name; m.name = document.getElementById('sub-name').value.trim(); m.phone = document.getElementById('sub-phone').value.trim();
+      addAudit('SUBSTITUTE', g.name, `Replaced ${old} with ${m.name} on Slot #${m.slot}.`);
+      closeSheet(); showToast(`Replaced ${old}`); render();
+    }
+
+    function openReceiptSheet(gid) {
+      const g = state.groups.find(x => x.id === gid), rec = getRecipientForGroup(g);
+      openSheet(`
+        <div class="text-center pb-3 border-b border-slate-100 dark:border-slate-800">
+          <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Digital Payout Receipt</h3>
+          <p class="text-xs text-slate-500">${g.name} • Cycle ${g.cycleCurrent}</p>
+        </div>
+        <div class="py-4 space-y-2.5 text-sm">
+          <div class="flex justify-between"><span class="text-slate-500">Recipient</span><strong>${rec.name}</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Channel</span><strong>${rec.provider}</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Ref ID</span><strong class="font-mono">${g.payoutRefId || 'Pending'}</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Passkey</span><strong class="text-brand-600">${g.passkeyVerified ? 'Verified &#128274;' : 'Pending'}</strong></div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-[10px] text-center text-slate-500 mb-4">${isProActive()?'Custom Branded Receipt (Pro)':'Powered by Zinggati Chilimba'}</div>
+        <button onclick="copyText('Receipt: ${g.name} | ${rec.name} | Ref: ${g.payoutRefId||'Pending'}', 'Receipt copied!'); closeSheet();" class="press w-full py-3 rounded-2xl bg-navy-900 dark:bg-brand-600 text-white text-sm font-bold cursor-pointer">Copy Share Card</button>
+      `);
+    }
+
+    function openWhatsAppSheet(gid, mid) {
+      const g = state.groups.find(x => x.id === gid), m = g.members.find(x => x.id === mid), rec = getRecipientForGroup(g);
+      const exp = getExpectedAmount(g, m);
+      const msg = (t) => t==='Local'
+        ? `Muli bwanji ${m.name}! Reminder ya *${g.name}*: *${formatZMW(exp)}* yatumwe kwa *${rec.name}* (${rec.phone}). Twapapata tumeni SMS ref.`
+        : t==='Urgent' ? `URGENT: ${m.name}, *${formatZMW(exp)}* for *${g.name}* is overdue. Pay directly to *${rec.name}* (${rec.phone}).`
+        : t==='Firm' ? `Reminder: ${m.name}, please settle *${formatZMW(exp)}* for *${g.name}* today to *${rec.name}* (${rec.phone}).`
+        : `Hi ${m.name}, friendly reminder for *${g.name}*! Please send *${formatZMW(exp)}* directly to *${rec.name}* (${rec.phone}).`;
+      openSheet(`
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-2">WhatsApp Nudge</h3>
+        <div class="flex gap-1.5 mb-3 flex-wrap">
+          ${['Friendly','Firm','Urgent','Local'].map(t=>`<button onclick="document.getElementById('wa-box').textContent=this.dataset.m" data-m="${msg(t).replace(/"/g,'&quot;')}" class="press px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-bold cursor-pointer">${t==='Local'?'Bemba/Nyanja':t}</button>`).join('')}
+        </div>
+        <div id="wa-box" class="p-4 rounded-2xl bg-brand-50 dark:bg-brand-900/30 border border-brand-200 dark:border-brand-800 text-xs leading-relaxed text-slate-800 dark:text-slate-100">${msg('Friendly')}</div>
+        <button onclick="copyText(document.getElementById('wa-box').textContent, 'Message copied!'); closeSheet();" class="press mt-4 w-full py-3 rounded-2xl bg-brand-600 text-white text-sm font-bold cursor-pointer">Copy for WhatsApp</button>
+      `);
+    }
+
+    function openCreateGroupSheet() {
+      openSheet(`
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-1">Create Chilimba Circle</h3>
+        <p class="text-xs text-slate-500 mb-3">You will be set as Group Owner with full edit & member rights.</p>
+        <form onsubmit="handleCreateGroup(event)" class="space-y-3">
+          <div>
+            <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Group Name</label>
+            <input id="cg-name" required placeholder="e.g., Ndola Friends K1,500" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Contribution (ZMW)</label>
+              <input id="cg-amount" type="number" min="1" required value="1000" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Frequency</label>
+              <select id="cg-freq" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"><option>Monthly</option><option>Bi-Weekly</option><option>Weekly</option></select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Next Due Date</label>
+              <input id="cg-due" value="31 Jan 2027" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Owner Name</label>
+              <input id="cg-owner" value="You" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Late Fee (ZMW)</label>
+              <input id="cg-fee" type="number" min="0" value="50" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Grace Period (days)</label>
+              <input id="cg-grace" type="number" min="0" value="2" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Rules / Notes</label>
+            <textarea id="cg-rules" rows="2" placeholder="Optional group rules..." class="mt-1 w-full px-3.5 py-2 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"></textarea>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Starting Members (optional, comma-separated)</label>
+            <input id="cg-members" placeholder="Leave blank to add one by one" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+          </div>
+          <button type="submit" class="press w-full py-3 rounded-2xl bg-brand-600 text-white text-sm font-bold cursor-pointer">Create Circle</button>
+        </form>
+      `);
+    }
+
+    function handleCreateGroup(e) {
+      e.preventDefault();
+      const name = document.getElementById('cg-name').value.trim();
+      const amount = Number(document.getElementById('cg-amount').value);
+      const frequency = document.getElementById('cg-freq').value;
+      const nextPayoutDate = document.getElementById('cg-due').value.trim() || '31 Jan 2027';
+      const ownerName = document.getElementById('cg-owner').value.trim() || 'You';
+      const lateFeeAmount = Number(document.getElementById('cg-fee').value || 0);
+      const graceDays = Number(document.getElementById('cg-grace').value || 0);
+      const rules = document.getElementById('cg-rules').value.trim();
+      const rawMembers = document.getElementById('cg-members').value.trim();
+      const names = rawMembers ? rawMembers.split(',').map(s=>s.trim()).filter(Boolean) : [];
+      const g = {
+        id: 'grp-' + Date.now(), name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g,'-'),
+        ownerName, rules, amount, frequency, graceDays, graceHours: graceDays * 24, lateFeeAmount,
+        cycleCurrent: 1, cycleTotal: Math.max(1, names.length),
+        nextPayoutDate, paused: false, organizerSent: false, recipientConfirmed: false,
+        payoutRefId: '', payoutTimestamp: null, passkeyVerified: false,
+        drawSeal: { id: 'ZG-SHA-' + Math.random().toString(36).substring(2,6).toUpperCase(), timestamp: nowCAT() },
+        members: names.map((nm,i)=>({ id:'m-'+Date.now()+i, name:nm, phone:'0977'+Math.floor(100000+Math.random()*900000), provider:i%2?'MTN MoMo':'Airtel Money', slot:i+1, share:1, paidAmount:0, status:'Pending', refId:'', lateFee:0, feeWaived:false, disputed:false, payoutStatus:i===0?'Up Next':'Upcoming', reliability:92, note:'' }))
+      };
+      state.groups.unshift(g); state.activeGroupId = g.id;
+      addAudit('RULEBOOK', name, `Created ${name} (${formatZMW(amount)} ${frequency}) by ${ownerName}.`);
+      saveState(); closeSheet(); showToast('Circle created! You can now add/edit members.'); navigateTo('ledger', g.id);
+    }
+
+    function openEditGroupSheet(gid) {
+      const g = state.groups.find(x => x.id === gid);
+      if (!g) return;
+      openSheet(`
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-1">Edit Group Details</h3>
+        <p class="text-xs text-slate-500 mb-3">Changes recalculate the expected pot immediately and log to the Audit Trail.</p>
+        <form onsubmit="handleEditGroup(event,'${gid}')" class="space-y-3">
+          <div>
+            <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Group Name</label>
+            <input id="eg-name" required value="${g.name.replace(/"/g,'&quot;')}" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Contribution (ZMW)</label>
+              <input id="eg-amount" type="number" min="1" required value="${g.amount}" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Frequency</label>
+              <select id="eg-freq" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+                ${['Monthly','Bi-Weekly','Weekly'].map(f=>`<option ${g.frequency===f?'selected':''}>${f}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Next Due Date</label>
+              <input id="eg-due" value="${g.nextPayoutDate}" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Owner Name</label>
+              <input id="eg-owner" value="${(g.ownerName||'You').replace(/"/g,'&quot;')}" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Late Fee (ZMW)</label>
+              <input id="eg-fee" type="number" min="0" value="${g.lateFeeAmount||0}" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Grace Period (days)</label>
+              <input id="eg-grace" type="number" min="0" value="${g.graceDays ?? Math.round((g.graceHours||48)/24)}" class="mt-1 w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Rules / Notes</label>
+            <textarea id="eg-rules" rows="2" class="mt-1 w-full px-3.5 py-2 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs">${g.rules||''}</textarea>
+          </div>
+          <button type="submit" class="press w-full py-3 rounded-2xl bg-brand-600 text-white text-sm font-bold cursor-pointer">Save Group Changes</button>
+        </form>
+      `);
+    }
+
+    function handleEditGroup(e, gid) {
+      e.preventDefault();
+      const g = state.groups.find(x => x.id === gid);
+      if (!g) return;
+      g.name = document.getElementById('eg-name').value.trim();
+      g.amount = Number(document.getElementById('eg-amount').value);
+      g.frequency = document.getElementById('eg-freq').value;
+      g.nextPayoutDate = document.getElementById('eg-due').value.trim();
+      g.ownerName = document.getElementById('eg-owner').value.trim() || 'You';
+      g.lateFeeAmount = Number(document.getElementById('eg-fee').value || 0);
+      g.graceDays = Number(document.getElementById('eg-grace').value || 0);
+      g.graceHours = g.graceDays * 24;
+      g.rules = document.getElementById('eg-rules').value.trim();
+      addAudit('RULEBOOK', g.name, `Updated group settings (${formatZMW(g.amount)} ${g.frequency}, Late fee K${g.lateFeeAmount}).`);
+      saveState(); closeSheet(); showToast('Group details updated!'); render();
+    }
+
+    function openAddMemberSheet(gid) {
+      const g = state.groups.find(x => x.id === gid) || state.groups[0];
+      if (!g) return;
+      const nextSlot = g.members.length ? Math.max(...g.members.map(m => m.slot)) + 1 : 1;
+      openSheet(`
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-1">Add Member</h3>
+        <p class="text-xs text-slate-500 mb-3">Adding to <strong>${g.name}</strong></p>
+        <form onsubmit="handleAddMember(event,'${g.id}')" class="space-y-3">
+          <input id="am-name" required placeholder="Full Name" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+          <input id="am-phone" required placeholder="+260 97..." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="am-provider" class="w-full px-3 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+              <option>MTN MoMo</option><option>Airtel Money</option><option>Zamtel Kwacha</option><option>Bank Transfer</option>
+            </select>
+            <select id="am-share" class="w-full px-3 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+              <option value="0.5">0.5x Half Slot</option><option value="1" selected>1x Full Slot</option><option value="2">2x Double Slot</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Payout Turn #</label>
+              <input id="am-slot" type="number" min="1" value="${nextSlot}" class="mt-1 w-full px-3.5 py-2 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Note (optional)</label>
+              <input id="am-note" placeholder="e.g., Friend" class="mt-1 w-full px-3.5 py-2 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+            </div>
+          </div>
+          <button type="submit" class="press w-full py-3 rounded-2xl bg-brand-600 text-white text-sm font-bold cursor-pointer">Add to Group</button>
+        </form>
+      `);
+    }
+
+    function handleAddMember(e, gid) {
+      e.preventDefault();
+      const g = state.groups.find(x => x.id === gid);
+      if (!g) return;
+      const inviteKey = 'ZG-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+      const m = {
+        id: 'm-' + Date.now(),
+        name: document.getElementById('am-name').value.trim(),
+        phone: document.getElementById('am-phone').value.trim(),
+        provider: document.getElementById('am-provider').value,
+        share: parseFloat(document.getElementById('am-share').value) || 1,
+        slot: Number(document.getElementById('am-slot').value) || (g.members.length + 1),
+        note: document.getElementById('am-note').value.trim(),
+        paidAmount: 0, status: 'Invited', inviteAccepted: false, inviteKey,
+        refId: '', lateFee: 0, feeWaived: false, disputed: false,
+        payoutStatus: g.members.length === 0 ? 'Up Next' : 'Upcoming', reliability: 95
+      };
+      g.members.push(m);
+      g.cycleTotal = Math.max(g.cycleTotal, g.members.length);
+      addAudit('MEMBER', g.name, `Issued invite key ${inviteKey} to ${m.name} (Turn #${m.slot}). Pending acceptance.`);
+      saveState(); closeSheet(); showToast(`Invite key created for ${m.name}!`); navigateTo('ledger', g.id);
+    }
+
+    function acceptMemberInvite(gid, mid) {
+      const g = state.groups.find(x => x.id === gid), m = g.members.find(x => x.id === mid);
+      if (!m) return;
+      m.inviteAccepted = true;
+      m.status = 'Pending';
+      addAudit('MEMBER', g.name, `${m.name} accepted invite key ${m.inviteKey} and joined as Active.`, m.name);
+      saveState(); showToast(`${m.name} is now Active in the group!`); render();
+    }
+
+    function moveMemberSlot(gid, mid, delta) {
+      const g = state.groups.find(x => x.id === gid);
+      if (!g) return;
+      const sorted = [...g.members].sort((a, b) => a.slot - b.slot);
+      const idx = sorted.findIndex(m => m.id === mid);
+      const targetIdx = idx + delta;
+      if (idx === -1 || targetIdx < 0 || targetIdx >= sorted.length) return;
+      const moving = sorted[idx], other = sorted[targetIdx];
+      [moving.slot, other.slot] = [other.slot, moving.slot];
+      // Re-normalize Up Next badge for the current cycle slot
+      sorted.forEach(m => {
+        if (m.payoutStatus !== 'Paid Out') {
+          m.payoutStatus = m.slot === g.cycleCurrent ? 'Up Next' : 'Upcoming';
+        }
+      });
+      addAudit('SWAP', g.name, `Moved ${moving.name} to receiving position #${moving.slot}.`);
+      saveState(); showToast(`${moving.name} moved to #${moving.slot}`); render();
+    }
+
+    function openEditMemberSheet(gid, mid) {
+      const g = state.groups.find(x => x.id === gid), m = g.members.find(x => x.id === mid);
+      if (!m) return;
+      openSheet(`
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white mb-1">Edit Member</h3>
+        <p class="text-xs text-slate-500 mb-3">${g.name}</p>
+        <form onsubmit="handleEditMember(event,'${gid}','${mid}')" class="space-y-3">
+          <input id="em-name" required value="${m.name.replace(/"/g,'&quot;')}" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+          <input id="em-phone" required value="${m.phone}" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="em-provider" class="w-full px-3 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+              ${['MTN MoMo','Airtel Money','Zamtel Kwacha','Bank Transfer'].map(p=>`<option ${m.provider===p?'selected':''}>${p}</option>`).join('')}
+            </select>
+            <select id="em-share" class="w-full px-3 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+              <option value="0.5" ${m.share==0.5?'selected':''}>0.5x Half</option>
+              <option value="1" ${m.share==1?'selected':''}>1x Full</option>
+              <option value="2" ${m.share==2?'selected':''}>2x Double</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="em-slot" type="number" min="1" value="${m.slot}" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+            <select id="em-status" class="w-full px-3 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm">
+              ${['Paid','Partial','Pending','Overdue'].map(s=>`<option ${m.status===s?'selected':''}>${s}</option>`).join('')}
+            </select>
+          </div>
+          <input id="em-note" value="${(m.note||'').replace(/"/g,'&quot;')}" placeholder="Optional note" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"/>
+          <button type="submit" class="press w-full py-3 rounded-2xl bg-brand-600 text-white text-sm font-bold cursor-pointer">Save Member</button>
+          <button type="button" onclick="confirmRemoveMember('${gid}','${mid}')" class="press w-full py-2.5 rounded-2xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-300 text-xs font-bold cursor-pointer">Remove Member</button>
+        </form>
+      `);
+    }
+
+    function handleEditMember(e, gid, mid) {
+      e.preventDefault();
+      const g = state.groups.find(x => x.id === gid), m = g.members.find(x => x.id === mid);
+      m.name = document.getElementById('em-name').value.trim();
+      m.phone = document.getElementById('em-phone').value.trim();
+      m.provider = document.getElementById('em-provider').value;
+      m.share = parseFloat(document.getElementById('em-share').value) || 1;
+      m.slot = Number(document.getElementById('em-slot').value) || m.slot;
+      m.status = document.getElementById('em-status').value;
+      m.note = document.getElementById('em-note').value.trim();
+      addAudit('MEMBER', g.name, `Updated member ${m.name} (${m.share}x slot, Turn #${m.slot}).`);
+      saveState(); closeSheet(); showToast(`${m.name} updated!`); render();
+    }
+
+    function confirmRemoveMember(gid, mid) {
+      const g = state.groups.find(x => x.id === gid), m = g.members.find(x => x.id === mid);
+      if (!m) return;
+      g.members = g.members.filter(x => x.id !== mid);
+      addAudit('MEMBER', g.name, `Removed member ${m.name} from group.`);
+      saveState(); closeSheet(); showToast(`Removed ${m.name}`, 'info'); render();
+    }
+
+    // =========================================================================
+    // TAB 3: LIVE FAIRNESS DRAW
+    // =========================================================================
+    function renderDraw() {
+      const g = state.groups.find(x => x.id === state.drawSelectedGroupId) || state.groups[0];
+      const members = state.lastDrawResult && state.lastDrawResult.groupId === g.id ? state.lastDrawResult.order : [...g.members].sort((a,b)=>a.slot-b.slot);
+      return `
+        <div class="space-y-4 animate-in">
+          <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 space-y-3">
+            <select onchange="state.drawSelectedGroupId=this.value; state.lastDrawResult=null; render();" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+              ${state.groups.map(x=>`<option value="${x.id}" ${x.id===g.id?'selected':''}>${x.name}</option>`).join('')}
+            </select>
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">
+              <input type="checkbox" ${state.lockCompletedSlots?'checked':''} onchange="state.lockCompletedSlots=this.checked" class="rounded text-brand-600"/>
+              Lock paid-out turns
+            </label>
+            <div class="flex gap-2">
+              <button onclick="runLiveDraw('${g.id}')" class="press flex-1 py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold cursor-pointer">${state.drawInProgress?'Shuffling...':'Run Live Draw'}</button>
+              ${state.lastDrawResult && state.lastDrawResult.groupId===g.id ? `<button onclick="applyDrawOrder('${g.id}')" class="press flex-1 py-2.5 rounded-xl bg-navy-900 text-white text-xs font-bold cursor-pointer">Apply Order</button>` : ''}
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            ${members.map((m,i)=>`
+              <div class="bg-white dark:bg-navy-900 rounded-2xl border p-3.5 flex items-center justify-between ${state.drawInProgress && !(state.lockCompletedSlots && m.payoutStatus==='Paid Out') ? 'draw-active' : 'border-slate-200/80 dark:border-slate-800'}">
+                <div class="flex items-center gap-3">
+                  <span class="w-7 h-7 rounded-lg bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 font-extrabold text-xs flex items-center justify-center">#${i+1}</span>
+                  <div>
+                    <div class="text-sm font-bold text-slate-900 dark:text-white">${m.name} <span class="text-[9px] px-1 rounded bg-slate-100 dark:bg-slate-800">${m.share}x</span></div>
+                    <div class="text-[10px] text-slate-500">${m.payoutStatus}</div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          ${state.lastDrawResult && state.lastDrawResult.groupId===g.id ? `
+            <div class="bg-navy-900 text-white rounded-2xl p-4 flex items-center justify-between">
+              <div>
+                <div class="text-[9px] font-bold uppercase text-brand-400">Verified Draw Seal</div>
+                <div class="font-mono text-sm font-extrabold">${state.lastDrawResult.sealId}</div>
+              </div>
+              <button onclick="copyText('Seal: ${state.lastDrawResult.sealId}', 'Seal copied!')" class="press px-3 py-1.5 rounded-xl bg-brand-500 text-navy-950 text-xs font-bold cursor-pointer">Share</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function runLiveDraw(gid) {
+      const g = state.groups.find(x => x.id === gid); state.drawInProgress = true; render();
+      let ticks = 0;
+      const locked = state.lockCompletedSlots ? g.members.filter(m => m.payoutStatus === 'Paid Out') : [];
+      const pool = state.lockCompletedSlots ? g.members.filter(m => m.payoutStatus !== 'Paid Out') : [...g.members];
+      const iv = setInterval(() => {
+        state.lastDrawResult = { groupId: gid, order: [...locked, ...[...pool].sort(() => Math.random()-0.5)], sealId: 'ZG-SHA-' + Math.random().toString(16).substring(2,6).toUpperCase(), timestamp: nowCAT() };
+        ticks++; render();
+        if (ticks >= 7) { clearInterval(iv); state.drawInProgress = false; showToast('Verified Draw Seal generated!'); render(); }
+      }, 120);
+    }
+    function applyDrawOrder(gid) {
+      const g = state.groups.find(x => x.id === gid);
+      state.lastDrawResult.order.forEach((m,i) => { g.members.find(x=>x.id===m.id).slot = i+1; });
+      g.drawSeal = { id: state.lastDrawResult.sealId, timestamp: state.lastDrawResult.timestamp };
+      addAudit('DRAW', g.name, `Applied draw order with Seal ${g.drawSeal.id}.`);
+      showToast('Draw order applied!'); render();
+    }
+
+    // =========================================================================
+    // TAB 4: SMS PASTE-TO-LOG
+    // =========================================================================
+    function renderSms() {
+      const p = state.smsParsed;
+      return `
+        <div class="space-y-4 animate-in">
+          <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 space-y-3">
+            <div class="flex flex-wrap gap-1.5">
+              ${sampleSmsList.map((s,i)=>`<button onclick="state.smsInput=sampleSmsList[${i}].text; render();" class="press text-[11px] font-semibold px-2.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 cursor-pointer">${s.label}</button>`).join('')}
+            </div>
+            <textarea id="sms-ta" oninput="state.smsInput=this.value" rows="3" placeholder="Paste MTN MoMo / Airtel / Zamtel SMS..." class="w-full p-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-mono">${state.smsInput}</textarea>
+            <button onclick="parseSmsText()" class="press w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold cursor-pointer">Parse & Fraud-Check SMS</button>
+          </div>
+          ${p ? `
+            <div class="bg-white dark:bg-navy-900 rounded-2xl border ${p.isDuplicate?'border-rose-400':'border-brand-400'} p-4 space-y-3">
+              ${p.isDuplicate ? `<div class="p-3 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-xs font-bold text-rose-700 dark:text-rose-300">&#9888; Duplicate Reference Blocked: ${p.refId}</div>` : ''}
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800"><div class="text-slate-500">Provider</div><strong>${p.provider}</strong></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800"><div class="text-slate-500">Amount</div><strong>${formatZMW(p.amount)}</strong></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800"><div class="text-slate-500">Sender</div><strong>${p.sender}</strong></div>
+                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800"><div class="text-slate-500">Ref ID</div><strong class="font-mono">${p.refId}</strong></div>
+              </div>
+              <button onclick="applySmsToLedger()" ${p.isDuplicate?'disabled':''} class="press w-full py-2.5 rounded-xl text-xs font-bold ${p.isDuplicate?'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed':'bg-navy-900 dark:bg-brand-600 text-white cursor-pointer'}">
+                ${p.isDuplicate ? 'Blocked (Duplicate Ref)' : 'Match & Apply to Ledger'}
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function parseSmsText() {
+      const text = (state.smsInput || '').trim();
+      if (!text) return showToast('Paste an SMS message first', 'error');
+      const provider = /airtel|MP\d+/i.test(text) ? 'Airtel Money' : /zamtel|ZM\d+/i.test(text) ? 'Zamtel Kwacha' : 'MTN MoMo';
+      const amtMatch = text.match(/(?:ZMW|K)\s?([\d,]+(?:\.\d{1,2})?)/i);
+      const amount = amtMatch ? parseFloat(amtMatch[1].replace(/,/g, '')) : 0;
+      const refMatch = text.match(/(?:ID|Ref)[:\s]+([A-Z0-9.]+)/i);
+      const refId = refMatch ? refMatch[1].replace(/\.$/, '') : 'REF-' + Math.floor(10000 + Math.random() * 90000);
+      const senderMatch = text.match(/from\s+([A-Z][A-Za-z\s]+?)(?:\s*\(|\s+\d{9,}|\s+via|\.)/i);
+      const sender = senderMatch ? senderMatch[1].trim() : 'Unknown Sender';
+      const allRefs = state.groups.flatMap(g => g.members.map(m => m.refId).filter(Boolean));
+      const isDuplicate = allRefs.includes(refId);
+      state.smsParsed = { provider, amount, refId, sender, isDuplicate };
+      render();
+    }
+
+    function applySmsToLedger() {
+      const p = state.smsParsed;
+      if (!p || p.isDuplicate) return;
+      const g = getActiveGroup();
+      const target = g.members.find(m => m.name.toLowerCase().includes(p.sender.toLowerCase().split(' ')[0])) || g.members.find(m => m.status !== 'Paid') || g.members[0];
+      if (!target) return showToast('No members in active group', 'error');
+      const exp = getExpectedAmount(g, target);
+      target.paidAmount = Math.min(exp, Number(target.paidAmount || 0) + p.amount);
+      target.refId = p.refId;
+      target.status = target.paidAmount >= exp ? 'Paid' : 'Partial';
+      addAudit(target.status === 'Partial' ? 'PARTIAL' : 'SMS', g.name, `Matched ${p.provider} ref ${p.refId} for ${target.name} (${formatZMW(p.amount)}).`);
+      state.smsParsed = null;
+      state.smsInput = '';
+      saveState();
+      showToast(`Applied ${formatZMW(p.amount)} to ${target.name}`);
+      navigateTo('ledger', g.id);
+    }
+
+    // =========================================================================
+    // TAB 5: MORE (AUDIT & RULEBOOK + SECURITY + PLANS & PRICING)
+    // =========================================================================
+    function renderMore() {
+      const seg = `
+        <div class="grid grid-cols-3 bg-slate-200/80 dark:bg-slate-800 p-1 rounded-xl mb-4">
+          <button onclick="state.moreSection='audit'; render();" class="py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${state.moreSection==='audit'?'bg-white dark:bg-navy-900 shadow-xs':''}">Audit & Rules</button>
+          <button onclick="state.moreSection='security'; render();" class="py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${state.moreSection==='security'?'bg-white dark:bg-navy-900 shadow-xs text-brand-600':''}">Security</button>
+          <button onclick="state.moreSection='pricing'; render();" class="py-1.5 rounded-lg text-[11px] font-bold cursor-pointer ${state.moreSection==='pricing'?'bg-brand-600 text-white shadow-xs':''}">Plans</button>
+        </div>
+      `;
+      if (state.moreSection === 'security') {
+        const g = getActiveGroup();
+        const pendingKeys = g.members.filter(m => m.inviteAccepted === false).length;
+        return `<div class="space-y-3 animate-in">${seg}
+          <div class="bg-gradient-to-br from-navy-900 to-brand-900 text-white rounded-2xl p-4 space-y-1">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-gold-400">Zinggati Shield • Active</div>
+            <div class="text-base font-extrabold">Zero-Custody Security Architecture</div>
+            <p class="text-[11px] text-slate-300 leading-snug">Because Zinggati never holds member cash, our security focuses on identity, access control, tamper-evident records, and anti-fraud checks.</p>
+          </div>
+          <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800">
+            <div class="p-3.5 flex items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-extrabold text-slate-900 dark:text-white">&#128273; One-Time Invite-Key Gate</div>
+                <p class="text-[11px] text-slate-500 mt-0.5">New members stay <strong>Invited</strong> until they open and accept their unique join link. Prevents fake or unauthorized entries.</p>
+              </div>
+              <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300">${pendingKeys} pending</span>
+            </div>
+            <div class="p-3.5">
+              <div class="text-xs font-extrabold text-slate-900 dark:text-white">&#128274; Duplicate MoMo/Airtel Ref Blocker</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">Blocks the same transaction ID from being reused across members or cycles in the SMS Paste-to-Log scanner.</p>
+            </div>
+            <div class="p-3.5">
+              <div class="text-xs font-extrabold text-slate-900 dark:text-white">&#128737; Tamper-Evident Audit Log</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">Every slot reorder, late-fee waiver, substitution, and payout confirmation is permanently timestamped for group accountability.</p>
+            </div>
+            <div class="p-3.5">
+              <div class="text-xs font-extrabold text-slate-900 dark:text-white">&#9989; Passkey Dual-Confirmation</div>
+              <p class="text-[11px] text-slate-500 mt-0.5">Both organizer ("Sent") and recipient ("Received") sign off before a payout cycle is sealed.</p>
+            </div>
+          </div>
+        </div>`;
+      }
+      if (state.moreSection === 'pricing') {
+        const tiers = [
+          { id: 'free', name: 'Free', price: 'K0', desc: '1 circle, watermarked links' },
+          { id: 'cycle', name: 'Cycle Pass', price: 'K25 / cycle', desc: 'Unlock Pro for 1 cycle' },
+          { id: 'pro', name: 'Captain Pro', price: state.billingCycle==='annual'?'K790 / yr':'K79 / mo', desc: 'Unlimited circles, Trust Scores & CSV' }
+        ];
+        return `<div class="animate-in">${seg}
+          <div class="space-y-3">
+            ${tiers.map(t => `
+              <div class="bg-white dark:bg-navy-900 rounded-2xl p-4 flex items-center justify-between ${state.plan===t.id?'border-2 border-brand-600':'border border-slate-200 dark:border-slate-800'}">
+                <div>
+                  <div class="font-extrabold text-sm text-slate-900 dark:text-white">${t.name} <span class="text-brand-600 ml-1">${t.price}</span></div>
+                  <div class="text-[11px] text-slate-500">${t.desc}</div>
+                </div>
+                <button onclick="state.plan='${t.id}'; showToast('Switched to ${t.name}'); render();" class="press px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer ${state.plan===t.id?'bg-brand-600 text-white':'bg-slate-100 dark:bg-slate-800'}">${state.plan===t.id?'Active':'Select'}</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+      }
+
+      const cats = ['ALL', 'SMS', 'PARTIAL', 'PAYOUT', 'LATE_FEE', 'SWAP', 'DRAW'];
+      const filtered = state.auditFilter === 'ALL' ? state.auditLog : state.auditLog.filter(a => a.category === state.auditFilter);
+      const g = getActiveGroup();
+      return `<div class="space-y-4 animate-in">${seg}
+        <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 space-y-2 text-xs">
+          <div class="flex justify-between items-center"><h3 class="font-extrabold text-sm text-slate-900 dark:text-white">Locked Rulebook</h3><span class="font-mono text-[10px] text-brand-600">${g.drawSeal.id}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Grace / Late Fee</span><strong>${g.graceDays ?? Math.round((g.graceHours||48)/24)}d / K${g.lateFeeAmount}</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Owner</span><strong>${g.ownerName || 'You'}</strong></div>
+          <button onclick="resetDemoData()" class="press mt-2 w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-[11px] cursor-pointer">Reset Demo Data (localStorage)</button>
+        </div>
+        <div class="flex items-center justify-between">
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">${cats.map(c=>`<button onclick="state.auditFilter='${c}'; render();" class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold cursor-pointer ${state.auditFilter===c?'bg-navy-900 text-white dark:bg-brand-600':'bg-white dark:bg-navy-900 border border-slate-200 dark:border-slate-800'}">${c}</button>`).join('')}</div>
+          <button onclick="exportAuditCSV()" class="press shrink-0 ml-2 px-2.5 py-1 rounded-full bg-brand-600 text-white text-[10px] font-bold cursor-pointer">CSV</button>
+        </div>
+        <div class="space-y-2">
+          ${filtered.map(a=>`
+            <div class="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3 text-xs">
+              <div class="flex justify-between"><strong class="text-brand-600">${a.category}</strong><span class="text-[10px] text-slate-400 font-mono">${a.ts.split(',')[0]}</span></div>
+              <p class="text-slate-700 dark:text-slate-200 mt-0.5">${a.detail}</p>
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+    }
+
+    // =========================================================================
+    // MAIN RENDER
+    // =========================================================================
+    function render() {
+      renderChrome();
+      const el = document.getElementById('app-content');
+      if (state.activeTab === 'dashboard') el.innerHTML = renderDashboard();
+      else if (state.activeTab === 'ledger') el.innerHTML = renderLedger();
+      else if (state.activeTab === 'draw') el.innerHTML = renderDraw();
+      else if (state.activeTab === 'sms') el.innerHTML = renderSms();
+      else if (state.activeTab === 'more') el.innerHTML = renderMore();
+    }
+
+    window.onload = function () { render(); };
+  </script>
+</body>
+</html>
